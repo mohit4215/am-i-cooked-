@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Am I Cooked? 🔥</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Fredoka+One&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Floating background blobs -->
+  <div class="bg-blob blob1"></div>
+  <div class="bg-blob blob2"></div>
+  <div class="bg-blob blob3"></div>
+
+  <!-- Floating emojis background -->
+  <div class="floating-emojis" aria-hidden="true">
+    <span class="float-emoji" style="--delay:0s;--x:5%">🔥</span>
+    <span class="float-emoji" style="--delay:1.2s;--x:15%">💀</span>
+    <span class="float-emoji" style="--delay:2.4s;--x:25%">🌶️</span>
+    <span class="float-emoji" style="--delay:0.6s;--x:40%">😱</span>
+    <span class="float-emoji" style="--delay:3s;--x:55%">🍳</span>
+    <span class="float-emoji" style="--delay:1.8s;--x:68%">🔥</span>
+    <span class="float-emoji" style="--delay:0.3s;--x:78%">😎</span>
+    <span class="float-emoji" style="--delay:2.1s;--x:90%">💥</span>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <span class="logo-icon wiggle">🍳</span>
+        <div class="logo-text">
+          <h1>Am I Cooked?</h1>
+          <p class="tagline">Find out if you're done for... or just a lil' toasty 🌶️</p>
+        </div>
+      </div>
+      <div class="header-badge bounce">
+        <span>🔥 HOT AI JUDGE 🔥</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <!-- Chef Character Section -->
+    <section class="chef-section">
+      <div class="chef-wrapper">
+        <div class="chef-character" id="chefCharacter">
+          <!-- Frying pan SVG character -->
+          <div class="pan-body">
+            <svg class="pan-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+              <!-- Pan handle -->
+              <rect x="140" y="88" width="55" height="18" rx="9" fill="#8B4513" stroke="#5C2D0A" stroke-width="2.5"/>
+              <!-- Pan body -->
+              <ellipse cx="90" cy="110" rx="75" ry="55" fill="#2C2C2C" stroke="#111" stroke-width="3"/>
+              <ellipse cx="90" cy="102" rx="70" ry="50" fill="#383838"/>
+              <!-- Pan shine -->
+              <ellipse cx="68" cy="88" rx="18" ry="10" fill="rgba(255,255,255,0.07)" transform="rotate(-20,68,88)"/>
+              <!-- Pan rim -->
+              <ellipse cx="90" cy="110" rx="75" ry="55" fill="none" stroke="#555" stroke-width="2"/>
+            </svg>
+
+            <!-- Face on pan changes with score -->
+            <div class="pan-face" id="panFace">
+              <div class="face-eyes">
+                <div class="eye left-eye"><div class="pupil"></div></div>
+                <div class="eye right-eye"><div class="pupil"></div></div>
+              </div>
+              <div class="face-mouth" id="faceMouth">😊</div>
+            </div>
+
+            <!-- Sweat drops (visible when cooked) -->
+            <div class="sweat-drops" id="sweatDrops">
+              <div class="sweat-drop sd1">💧</div>
+              <div class="sweat-drop sd2">💧</div>
+            </div>
+          </div>
+
+          <!-- Fire under the pan -->
+          <div class="fire-container" id="fireContainer">
+            <div class="flame f1">🔥</div>
+            <div class="flame f2">🔥</div>
+            <div class="flame f3">🔥</div>
+            <div class="flame f4">🔥</div>
+            <div class="flame f5">🔥</div>
+          </div>
+        </div>
+
+        <!-- Status badge above chef -->
+        <div class="status-badge" id="statusBadge">
+          <span id="statusText">Waiting for your situation...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Input Card -->
+    <section class="input-section">
+      <div class="input-card">
+        <div class="input-card-header">
+          <span class="card-icon shake">📝</span>
+          <h2>Spill the Tea, What Happened?</h2>
+        </div>
+
+        <div class="examples-row">
+          <span class="example-label">Try:</span>
+          <button class="example-chip" onclick="fillExample(this)">I ghosted my boss 👻</button>
+          <button class="example-chip" onclick="fillExample(this)">Didn't study for exam 📚</button>
+          <button class="example-chip" onclick="fillExample(this)">Liked their old photo 😬</button>
+          <button class="example-chip" onclick="fillExample(this)">Replied all on work email 📧</button>
+        </div>
+
+        <div class="textarea-wrapper">
+          <textarea
+            id="situationInput"
+            placeholder="e.g. I told my boss I was sick but then posted vacation photos on Instagram... 😬"
+            maxlength="500"
+            rows="4"
+          ></textarea>
+          <div class="char-counter"><span id="charCount">0</span>/500</div>
+        </div>
+
+        <div class="api-key-row">
+          <label for="apiKeyInput">🔑 Gemini API Key <span class="api-hint">(get one free at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>)</span></label>
+          <div class="api-key-wrapper">
+            <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key here..." autocomplete="off" />
+            <button class="toggle-key-btn" onclick="toggleApiKey()" title="Show/Hide key">👁️</button>
+          </div>
+          <p class="api-note">🔒 Your key stays in your browser only — never stored or sent anywhere else.</p>
+        </div>
+
+        <button class="cook-btn" id="cookBtn" onclick="cookMe()">
+          <span class="btn-fire">🔥</span>
+          <span class="btn-text">COOK ME</span>
+          <span class="btn-fire">🔥</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Section (hidden until result) -->
+    <section class="results-section hidden" id="resultsSection">
+
+      <!-- Score Meter -->
+      <div class="score-card">
+        <div class="score-card-inner">
+          <h2 class="score-title">🎯 Your Cooked Score</h2>
+
+          <div class="score-meter-wrapper">
+            <div class="score-arc">
+              <svg viewBox="0 0 200 110" class="arc-svg">
+                <!-- Background arc -->
+                <path d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="#2a2a2a" stroke-width="16" stroke-linecap="round"/>
+                <!-- Colored arc (progress) -->
+                <path id="arcProgress" d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="url(#arcGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="266" stroke-dashoffset="266"/>
+                <defs>
+                  <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00ff88"/>
+                    <stop offset="40%" stop-color="#ffdd00"/>
+                    <stop offset="70%" stop-color="#ff8800"/>
+                    <stop offset="100%" stop-color="#ff2200"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="score-number-wrapper">
+                <div class="score-number" id="scoreNumber">0</div>
+                <div class="score-percent">%</div>
+                <div class="score-cooked-label">COOKED</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verdict Badge -->
+          <div class="verdict-badge" id="verdictBadge">
+            <span id="verdictEmoji">🤔</span>
+            <span id="verdictText">Calculating...</span>
+          </div>
+
+          <!-- Heat Level Indicator -->
+          <div class="heat-levels">
+            <div class="heat-item" data-level="0">😎 Fine</div>
+            <div class="heat-item" data-level="1">🌶️ Toasty</div>
+            <div class="heat-item" data-level="2">🥵 Hot Mess</div>
+            <div class="heat-item" data-level="3">💀 Cooked</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Breakdown Card -->
+      <div class="breakdown-card">
+        <div class="breakdown-header">
+          <span>🤖</span>
+          <h3>AI's Hot Take</h3>
+          <span>🌡️</span>
+        </div>
+
+        <div class="breakdown-body">
+          <div class="breakdown-item" id="breakdownFunny">
+            <div class="breakdown-icon">😂</div>
+            <div class="breakdown-content">
+              <h4>Roast Mode</h4>
+              <p id="funnyText">Loading...</p>
+            </div>
+          </div>
+
+          <div class="breakdown-divider"></div>
+
+          <div class="breakdown-item" id="breakdownAdvice">
+            <div class="breakdown-icon">💡</div>
+            <div class="breakdown-content">
+              <h4>Survival Guide</h4>
+              <p id="adviceText">Loading...</p>
+            </div>
+          </div>
+
+          <div class="breakdown-divider"></div>
+
+          <div class="breakdown-item" id="breakdownOutlook">
+            <div class="breakdown-icon">🔮</div>
+            <div class="breakdown-content">
+              <h4>The Outlook</h4>
+              <p id="outlookText">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Share & Retry Row -->
+      <div class="action-row">
+        <button class="action-btn share-btn" onclick="shareResult()">
+          📤 Share My Shame
+        </button>
+        <button class="action-btn retry-btn" onclick="resetApp()">
+          🔄 Try Another Situation
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+      <div class="loading-card">
+        <div class="loading-pan">🍳</div>
+        <div class="loading-flames">
+          <span>🔥</span><span>🔥</span><span>🔥</span>
+        </div>
+        <p class="loading-text" id="loadingText">Heating up the AI...</p>
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p>Made with 🔥 by <strong>Mohit</strong> &nbsp;|&nbsp; Powered by Gemini AI &nbsp;|&nbsp; No situations were harmed in this roasting</p>
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
