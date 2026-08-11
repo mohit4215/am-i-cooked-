@@ -440,6 +440,19 @@ textarea::placeholder { color: #555; }
 
 .api-note { font-size: 0.75rem; color: #666; }
 
+/* Free note (replaces API key row) */
+.free-note {
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  color: var(--safe-green);
+  background: rgba(0,255,136,0.07);
+  border: 1.5px solid rgba(0,255,136,0.25);
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1.2rem;
+}
+
 /* ===== COOK ME BUTTON ===== */
 .cook-btn {
   width: 100%;

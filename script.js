@@ -10,7 +10,6 @@ const state = {
 
 // ── DOM refs ───────────────────────────────────────────────────────────────
 const situationInput = document.getElementById('situationInput');
-const apiKeyInput    = document.getElementById('apiKeyInput');
 const cookBtn        = document.getElementById('cookBtn');
 const charCount      = document.getElementById('charCount');
 const loadingOverlay = document.getElementById('loadingOverlay');
@@ -72,16 +71,9 @@ document.addEventListener('mousemove', (e) => {
 
 // ── Helper: fill example ────────────────────────────────────────────────────
 function fillExample(btn) {
-  situationInput.value = btn.textContent.replace(/\s*[^\w\s,!?'.…👻📚😬📧]/g, '').trim();
-  // keep the emoji too — just copy full text
   situationInput.value = btn.textContent.trim();
   charCount.textContent = situationInput.value.length;
   situationInput.focus();
-}
-
-// ── Helper: toggle API key visibility ──────────────────────────────────────
-function toggleApiKey() {
-  apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
 }
 
 // ── Helper: show toast ──────────────────────────────────────────────────────
@@ -174,45 +166,39 @@ function animateScore(target, duration = 1800) {
   requestAnimationFrame(step);
 }
 
-// ── Gemini API call ─────────────────────────────────────────────────────────
-async function callGeminiAPI(situation, apiKey) {
-  const prompt = `You are a brutally funny AI judge called "The Roast Master". 
-A user has described their situation and wants to know how "cooked" they are (i.e., how bad their situation is).
+// ── Pollinations AI call (no API key needed!) ───────────────────────────────
+async function callPollinationsAPI(situation) {
+  const systemPrompt = `You are a brutally funny AI judge called "The Roast Master". 
+A user describes their situation and wants to know how "cooked" they are (how bad is it).
+Respond ONLY with a valid JSON object — no markdown, no code fences, no extra text. Use this exact shape:
+{"score":<integer 0-100>,"roast":"<1-2 sentence funny Gen-Z style roast>","advice":"<2-3 sentences of practical survival advice>","outlook":"<1 dramatic sentence about what happens next>"}
+score 0 = totally fine, 100 = absolutely done for. Be funny, creative, ruthless. Use emoji sparingly.`;
 
-Situation: "${situation}"
+  const userPrompt = `Situation: "${situation}"`;
 
-Respond ONLY with a valid JSON object (no markdown, no code blocks) with exactly these fields:
-{
-  "score": <integer 0-100, where 0 = totally fine, 100 = absolutely cooked/done for>,
-  "roast": "<a 1-2 sentence funny roast/commentary about their situation in a Gen-Z humor style>",
-  "advice": "<2-3 sentences of practical advice to survive or fix the situation>",
-  "outlook": "<1 sentence dramatic prediction about what happens next>"
-}
-
-Be creative, funny, and don't hold back on the roast. Use emoji sparingly for effect.`;
-
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.9, maxOutputTokens: 512 },
-      }),
-    }
-  );
+  const response = await fetch('https://text.pollinations.ai/openai', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'openai',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user',   content: userPrompt   },
+      ],
+      temperature: 0.9,
+      max_tokens: 400,
+      seed: Math.floor(Math.random() * 99999),
+    }),
+  });
 
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    const msg = err?.error?.message || `HTTP ${response.status}`;
-    throw new Error(msg);
+    throw new Error(`AI service error (${response.status}). Try again in a moment!`);
   }
 
   const data = await response.json();
-  const raw  = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const raw  = data?.choices?.[0]?.message?.content || '';
 
-  // Strip markdown code fences if present
+  // Strip any accidental markdown fences
   const cleaned = raw.replace(/```json|```/g, '').trim();
   return JSON.parse(cleaned);
 }
@@ -220,16 +206,10 @@ Be creative, funny, and don't hold back on the roast. Use emoji sparingly for ef
 // ── Main cook function ──────────────────────────────────────────────────────
 async function cookMe() {
   const situation = situationInput.value.trim();
-  const apiKey    = apiKeyInput.value.trim();
 
   if (!situation) {
     showToast('⚠️ Tell me what happened first!');
     situationInput.focus();
-    return;
-  }
-  if (!apiKey) {
-    showToast('🔑 Paste your Gemini API key to continue!');
-    apiKeyInput.focus();
     return;
   }
   if (state.isLoading) return;
@@ -242,7 +222,7 @@ async function cookMe() {
   startLoadingCycle();
 
   try {
-    const result = await callGeminiAPI(situation, apiKey);
+    const result = await callPollinationsAPI(situation);
 
     stopLoadingCycle();
     loadingOverlay.classList.add('hidden');
@@ -273,12 +253,10 @@ async function cookMe() {
     console.error(err);
 
     let userMsg = '❌ Something went wrong. ';
-    if (err.message.includes('API_KEY_INVALID') || err.message.includes('API key')) {
-      userMsg += 'Your API key looks wrong — double-check it!';
-    } else if (err.message.includes('quota') || err.message.includes('RESOURCE_EXHAUSTED')) {
-      userMsg += 'You\'ve hit your API quota. Try again later.';
-    } else if (err.message.includes('SyntaxError') || err.message.includes('JSON')) {
-      userMsg += 'AI returned weird data. Try again!';
+    if (err.message.includes('SyntaxError') || err.message.includes('JSON')) {
+      userMsg += 'AI returned weird data — try again!';
+    } else if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+      userMsg += 'No internet connection detected.';
     } else {
       userMsg += err.message;
     }
